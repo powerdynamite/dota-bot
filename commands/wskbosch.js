@@ -1,26 +1,26 @@
 const { SlashCommandBuilder } = require("discord.js");
-const { Configuration, OpenAIApi } = require("openai");
+const { OpenAI } = require("openai");
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
-const configuration = new Configuration({
+const configuration = {
   apiKey: OPENAI_API_KEY,
-});
+};
 
 var logChannel = '';
 
 const requiredRole = "Regulars"
 
 async function getImage(prompt) {
-  const openai = new OpenAIApi(configuration);
+  const openai = new OpenAI(configuration);
 
-  const response = await openai.createImage({
+  const response = await openai.images.generate({
     prompt: prompt,
     n: 4,
     size: "1024x1024",
   });
 
-  const imageUrls = [response.data.data[0].url, response.data.data[1].url, response.data.data[2].url, response.data.data[3].url];
+  const imageUrls = [response.data[0].url, response.data[1].url, response.data[2].url, response.data[3].url];
   return imageUrls;
 }
 

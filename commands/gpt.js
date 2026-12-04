@@ -1,11 +1,11 @@
 const { SlashCommandBuilder } = require("discord.js");
-const { Configuration, OpenAIApi } = require("openai");
+const { OpenAI } = require("openai");
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
-const configuration = new Configuration({
+const configuration = {
   apiKey: OPENAI_API_KEY,
-});
+};
 
 const gpt4 = "gpt-4";
 const gpt3 = "gpt-3.5-turbo";
@@ -18,10 +18,10 @@ const historyLength = 10;
 var loggedTokenUse = 0;
 
 async function getInfo(query, modelSelection) {
-  const openai = new OpenAIApi(configuration);
+  const openai = new OpenAI(configuration);
 
   try {
-    const completion = await openai.createChatCompletion({
+    const completion = await openai.chat.completions.create({
       model: modelSelection,
       messages: [
         {
@@ -38,8 +38,8 @@ async function getInfo(query, modelSelection) {
       temperature: 0.7,
     });
 
-    const assistantMessage = completion.data.choices[0].message.content.trim();
-    const tokensUsed = completion.data.usage.total_tokens;
+    const assistantMessage = completion.choices[0].message.content.trim();
+    const tokensUsed = completion.usage.total_tokens;
     loggedTokenUse = loggedTokenUse + tokensUsed;
 
     responseArray.push({ role: "user", content: query });
